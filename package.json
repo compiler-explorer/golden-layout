@@ -1,6 +1,6 @@
 {
   "name": "@compiler-explorer/golden-layout",
-  "version": "1.6.5",
+  "version": "1.7.0",
   "author": "deepstreamHub GmbH",
   "license": "MIT",
   "devDependencies": {
