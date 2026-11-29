@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.0](https://github.com/compiler-explorer/golden-layout/compare/v1.6.5...v1.7.0) (2026-11-29)
+
+
+### Features
+
+* add registerComponentFactoryFunction for components that cannot be constructed with new ([#26](https://github.com/compiler-explorer/golden-layout/issues/26)) ([0dec5a4](https://github.com/compiler-explorer/golden-layout/commit/0dec5a4d1930ba8276add5753a709f98c05d6822))
+
 ## [1.6.5](https://github.com/compiler-explorer/golden-layout/compare/v1.6.4...v1.6.5) (2026-11-14)
 
 
