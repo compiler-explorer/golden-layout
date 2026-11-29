@@ -22,6 +22,7 @@ lm.LayoutManager = function( config, container ) {
 	this._isFullPage = false;
 	this._resizeTimeoutId = null;
 	this._components = { 'lm-react-component': lm.utils.ReactComponentHandler };
+	this._componentFactoryFunctions = {};
 	this._itemAreas = [];
 	this._resizeFunction = lm.utils.fnBind( this._onResize, this );
 	this._unloadFunction = lm.utils.fnBind( this._onUnload, this );
@@ -124,6 +125,32 @@ lm.utils.copy( lm.LayoutManager.prototype, {
 	},
 
 	/**
+	 * Registers a factory function for a component. Unlike registerComponent,
+	 * the function is called directly rather than with `new`, so it may be an
+	 * arrow function. It is called without a `this`, so bind a method before
+	 * registering it. It receives the container and the component state, and
+	 * its return value becomes the component instance.
+	 *
+	 * @public
+	 * @param   {String} name
+	 * @param   {Function} factoryFunction
+	 *
+	 * @returns {void}
+	 */
+	registerComponentFactoryFunction: function( name, factoryFunction ) {
+		if( typeof factoryFunction !== 'function' ) {
+			throw new Error( 'Please register a factory function' );
+		}
+
+		if( this._components[ name ] !== undefined ) {
+			throw new Error( 'Component ' + name + ' is already registered' );
+		}
+
+		this._components[ name ] = factoryFunction;
+		this._componentFactoryFunctions[ name ] = true;
+	},
+
+	/**
 	 * Creates a layout configuration object based on the the current state
 	 *
 	 * @public
@@ -208,6 +235,19 @@ lm.utils.copy( lm.LayoutManager.prototype, {
 		}
 
 		return this._components[ name ];
+	},
+
+	/**
+	 * Whether a component was registered with registerComponentFactoryFunction,
+	 * and so is to be called directly rather than with `new`
+	 *
+	 * @private
+	 * @param   {String} name
+	 *
+	 * @returns {Boolean}
+	 */
+	_isComponentFactoryFunction: function( name ) {
+		return this._componentFactoryFunctions[ name ] === true;
 	},
 
 	/**
