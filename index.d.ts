@@ -66,9 +66,21 @@ declare module 'golden-layout' {
         /*
          * @param name 	The name of the component, as referred to by componentName in the component configuration.
          * @param component 	A constructor or factory function. Will be invoked with new and two arguments, a
-         *                      containerobject and a component state
+         *                      containerobject and a component state. Use registerComponentFactoryFunction for a
+         *                      function that cannot be invoked with new, such as an arrow function.
          */
         registerComponent(name: String, component: any): void;
+
+        /**
+         * Registers a component created by a factory function. The function is called directly rather than with
+         * new, so it can be an arrow function or a method. Its return value becomes the component instance.
+         * @param name The name of the component, as referred to by componentName in the component configuration.
+         * @param factoryFunction Called with the container object and the component state.
+         */
+        registerComponentFactoryFunction(
+            name: string,
+            factoryFunction: (container: GoldenLayout.Container, state: any) => any,
+        ): void;
 
         /**
          * Renders the layout into the container. If init() is called before the document is ready it attaches itself as

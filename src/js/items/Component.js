@@ -6,7 +6,7 @@
 lm.items.Component = function( layoutManager, config, parent ) {
 	lm.items.AbstractContentItem.call( this, layoutManager, config, parent );
 
-	var ComponentConstructor = layoutManager.getComponent( this.config.componentName ),
+	var componentFunction = layoutManager.getComponent( this.config.componentName ),
 		componentConfig = $.extend( true, {}, this.config.componentState || {} );
 
 	componentConfig.componentName = this.config.componentName;
@@ -18,7 +18,11 @@ lm.items.Component = function( layoutManager, config, parent ) {
 
 	this.isComponent = true;
 	this.container = new lm.container.ItemContainer( this.config, this, layoutManager );
-	this.instance = new ComponentConstructor( this.container, componentConfig );
+	if( layoutManager._isComponentFactoryFunction( this.config.componentName ) ) {
+		this.instance = componentFunction( this.container, componentConfig );
+	} else {
+		this.instance = new componentFunction( this.container, componentConfig );
+	}
 	this.element = this.container._element;
 };
 
