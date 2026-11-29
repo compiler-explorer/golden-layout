@@ -127,8 +127,9 @@ lm.utils.copy( lm.LayoutManager.prototype, {
 	/**
 	 * Registers a factory function for a component. Unlike registerComponent,
 	 * the function is called directly rather than with `new`, so it may be an
-	 * arrow function or a method. It receives the container and the component
-	 * state, and its return value becomes the component instance.
+	 * arrow function. It is called without a `this`, so bind a method before
+	 * registering it. It receives the container and the component state, and
+	 * its return value becomes the component instance.
 	 *
 	 * @public
 	 * @param   {String} name

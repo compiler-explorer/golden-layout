@@ -73,7 +73,8 @@ declare module 'golden-layout' {
 
         /**
          * Registers a component created by a factory function. The function is called directly rather than with
-         * new, so it can be an arrow function or a method. Its return value becomes the component instance.
+         * new, so it can be an arrow function. It is called without a `this`, so bind a method before registering it.
+         * Its return value becomes the component instance.
          * @param name The name of the component, as referred to by componentName in the component configuration.
          * @param factoryFunction Called with the container object and the component state.
          */

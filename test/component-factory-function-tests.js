@@ -18,16 +18,17 @@ function createLayout() {
 
 describe( 'registers components with factory functions', function() {
 
-	var layout, calls = [], arrowInstance = { kind: 'arrow' };
+	var layout, factory, calls = [], arrowInstance = { kind: 'arrow' };
 
 	it( 'creates a layout with an arrow-function factory and a class', function() {
 		layout = createLayout();
 
-		layout.registerComponentFactoryFunction( 'arrowComponent', ( container, state ) => {
+		factory = ( container, state ) => {
 			calls.push( { container: container, state: state } );
 			container.getElement().text( state.text );
 			return arrowInstance;
-		} );
+		};
+		layout.registerComponentFactoryFunction( 'arrowComponent', factory );
 
 		class ClassComponent {
 			constructor( container ) {
@@ -73,7 +74,7 @@ describe( 'registers components with factory functions', function() {
 	} );
 
 	it( 'returns the factory from getComponent', function() {
-		expect( typeof layout.getComponent( 'arrowComponent' ) ).toBe( 'function' );
+		expect( layout.getComponent( 'arrowComponent' ) ).toBe( factory );
 	} );
 
 	it( 'refuses to register a name twice, whichever way it was registered', function() {
