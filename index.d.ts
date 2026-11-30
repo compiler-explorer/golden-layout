@@ -146,9 +146,14 @@ declare module 'golden-layout' {
          * Turns a DOM element into a dragSource, meaning that the user can drag the element directly onto the layout
          * where it turns into a contentItem.
          * @param element The DOM element that will be turned into a dragSource
-         * @param itemConfiguration An item configuration (can be an entire tree of items)
+         * @param itemConfiguration An item configuration (can be an entire tree of items), or a function returning
+         * one, called at the start of each drag
+         * @returns The drag source, which emits dragStart and dragStop for every drag
          */
-        createDragSource(element: HTMLElement | JQuery, itemConfiguration: GoldenLayout.ItemConfigType): void;
+        createDragSource(
+            element: HTMLElement | JQuery,
+            itemConfiguration: GoldenLayout.ItemConfigType | (() => GoldenLayout.ItemConfigType),
+        ): GoldenLayout.DragSource;
 
         /**
          * If settings.selectionEnabled is set to true, this allows to select items programmatically.
@@ -888,6 +893,12 @@ declare module 'golden-layout' {
              */
             off(eventName: string, callback?: Function, context?: any): void;
         }
+
+        /**
+         * Returned by layout.createDragSource(). Emits dragStart (with the mouse position, after the new item has
+         * been created) and dragStop for every drag started from its element.
+         */
+        export interface DragSource extends EventEmitter {}
     }
 
     export = GoldenLayout;
