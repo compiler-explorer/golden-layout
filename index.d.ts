@@ -896,7 +896,8 @@ declare module 'golden-layout' {
 
         /**
          * Returned by layout.createDragSource(). Emits dragStart (with the mouse position, after the new item has
-         * been created) and dragStop for every drag started from its element.
+         * been created) and dragStop (after the item has been dropped, or destroyed if it had nowhere to go) for
+         * every drag started from its element.
          */
         export interface DragSource extends EventEmitter {}
     }

@@ -45,20 +45,22 @@ describe( 'drag sources emit drag events for every drag', function() {
 			events.push( 'dragStart:' + $( '.dragged' ).length );
 		} );
 		dragSource.on( 'dragStop', function() {
-			events.push( 'dragStop' );
+			events.push( 'dragStop:' + layout.root.getItemsByFilter( function( item ) {
+				return item.element && item.element.find( '.dragged' ).length > 0 && item.isComponent;
+			} ).length );
 		} );
 	} );
 
-	it( 'emits dragStart after creating the item, then dragStop', function() {
+	it( 'emits dragStart after creating the item, and dragStop once it is in the layout', function() {
 		drag();
-		expect( events ).toEqual( [ 'dragStart:1', 'dragStop' ] );
+		expect( events ).toEqual( [ 'dragStart:1', 'dragStop:1' ] );
 	} );
 
 	// The DragListener behind a drag source is replaced after each drag, which used to strand anyone
 	// listening to it after the first drag.
 	it( 'keeps emitting on later drags', function() {
 		drag();
-		expect( events ).toEqual( [ 'dragStart:1', 'dragStop', 'dragStart:2', 'dragStop' ] );
+		expect( events ).toEqual( [ 'dragStart:1', 'dragStop:1', 'dragStart:2', 'dragStop:2' ] );
 	} );
 
 	it( 'destroys the layout', function() {
