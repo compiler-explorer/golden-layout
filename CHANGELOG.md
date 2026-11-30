@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.1](https://github.com/compiler-explorer/golden-layout/compare/v1.7.0...v1.7.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* emit dragStart and dragStop from drag sources for every drag ([#28](https://github.com/compiler-explorer/golden-layout/issues/28)) ([29f4bc5](https://github.com/compiler-explorer/golden-layout/commit/29f4bc5fb3b01a6aab7f9bd9dacb0efa9a6c091d))
+
 ## [1.7.0](https://github.com/compiler-explorer/golden-layout/compare/v1.6.5...v1.7.0) (2026-11-29)
 
 
