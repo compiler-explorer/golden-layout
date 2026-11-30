@@ -2,6 +2,10 @@
  * Allows for any DOM item to create a component on drag
  * start tobe dragged into the Layout
  *
+ * Emits dragStart (after the new item has been created) and dragStop (after it has been dropped)
+ * for every drag. Subscribe to these rather than to _dragListener: a fresh DragListener replaces
+ * it after each drag.
+ *
  * @param {jQuery element} element
  * @param {Object} itemConfig the configuration for the contentItem that will be created
  * @param {LayoutManager} layoutManager
@@ -9,6 +13,8 @@
  * @constructor
  */
 lm.controls.DragSource = function( element, itemConfig, layoutManager ) {
+	lm.utils.EventEmitter.call( this );
+
 	this._element = element;
 	this._itemConfig = itemConfig;
 	this._layoutManager = layoutManager;
@@ -35,6 +41,15 @@ lm.utils.copy( lm.controls.DragSource.prototype, {
 	},
 
 	/**
+	 * Called once the DragProxy has handled the drop
+	 *
+	 * @returns {void}
+	 */
+	_onDragStop: function() {
+		this.emit( 'dragStop' );
+	},
+
+	/**
 	 * Callback for the DragListener's dragStart event
 	 *
 	 * @param   {int} x the x position of the mouse on dragStart
@@ -58,5 +73,9 @@ lm.utils.copy( lm.controls.DragSource.prototype, {
 			dragProxy = new lm.controls.DragProxy( x, y, this._dragListener, this._layoutManager, contentItem, null );
 
 		this._layoutManager.transitionIndicator.transitionElements( this._element, dragProxy.element );
+
+		// Subscribed after the DragProxy, so that listeners see the item already dropped
+		this._dragListener.on( 'dragStop', this._onDragStop, this );
+		this.emit( 'dragStart', x, y );
 	}
 } );
