@@ -35,8 +35,10 @@ lm.controls.Tab = function( header, contentItem ) {
 	this.element.on( 'mousedown touchstart', this._onTabClickFn );
 
 	if( this.contentItem.config.isClosable ) {
-		this.closeElement.on( 'click touchstart', this._onCloseClickFn );
-		this.closeElement.on('mousedown', this._onCloseMousedown);
+		// Not touchstart: closing moves the next tab's close button under the
+		// finger, and the click that ends the tap would then close that one too.
+		this.closeElement.on( 'click', this._onCloseClickFn );
+		this.closeElement.on( 'mousedown touchstart', this._onCloseMousedown );
 	} else {
 		this.closeElement.remove();
 	}
@@ -102,7 +104,7 @@ lm.utils.copy( lm.controls.Tab.prototype, {
 	 */
 	_$destroy: function() {
 		this.element.off( 'mousedown touchstart', this._onTabClickFn );
-		this.closeElement.off( 'click touchstart', this._onCloseClickFn );
+		this.closeElement.off( 'click', this._onCloseClickFn );
 		if( this._dragListener ) {
 			this.contentItem.off( 'destroy', this._dragListener.destroy, this._dragListener );
 			this._dragListener.off( 'dragStart', this._onDragStart );
@@ -173,7 +175,8 @@ lm.utils.copy( lm.controls.Tab.prototype, {
 
 	/**
 	 * Callback to capture tab close button mousedown
-	 * to prevent tab from activating.
+	 * or touchstart, to prevent the tab from activating
+	 * and its drag listener from cancelling the click.
 	 *
 	 * @param (jQuery DOM event) event
 	 *
