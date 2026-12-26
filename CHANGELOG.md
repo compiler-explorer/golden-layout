@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.7.2](https://github.com/compiler-explorer/golden-layout/compare/v1.7.1...v1.7.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* don't let one tap close two panes ([#30](https://github.com/compiler-explorer/golden-layout/issues/30)) ([0bf7567](https://github.com/compiler-explorer/golden-layout/commit/0bf7567b7aaa57f057e683f08c1c725f02e7ee2c))
+
 ## [1.7.1](https://github.com/compiler-explorer/golden-layout/compare/v1.7.0...v1.7.1) (2026-11-30)
 
 
