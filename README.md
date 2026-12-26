@@ -9,7 +9,7 @@ This is [Compiler Explorer](https://godbolt.org)'s fork of [Golden Layout](https
 Compiler Explorer installs it through an npm alias, so code and CSS still refer to `golden-layout`:
 
 ```json
-"golden-layout": "npm:@compiler-explorer/golden-layout@1.6.0"
+"golden-layout": "npm:@compiler-explorer/golden-layout@^<version>"
 ```
 
 ## Development
