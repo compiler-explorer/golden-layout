@@ -5,8 +5,19 @@ function boundEvents( target ) {
 	return Object.keys( $._data( target, 'events' ) || {} );
 }
 
+function isLoading( popoutWindow ) {
+	return popoutWindow.location.href === 'about:blank' || popoutWindow.document.readyState !== 'complete';
+}
+
 describe( 'windows are watched for closing without the deprecated unload event', function(){
-	var layout, browserPopout;
+	var layout;
+
+	// Pops out a component of its own, so that each spec has one to open.
+	function openPopout() {
+		var stack = layout.root.contentItems[ 0 ];
+		stack.addChild( { type: 'component', componentName: 'testComponent' } );
+		return stack.contentItems[ stack.contentItems.length - 1 ].popout();
+	}
 
 	it( 'creates a layout', function(){
 		layout = testTools.createLayout( {
@@ -23,36 +34,59 @@ describe( 'windows are watched for closing without the deprecated unload event',
 		expect( boundEvents( window ) ).not.toContain( 'unload' );
 	} );
 
-	it( 'opens a popout', function(){
-		browserPopout = layout.root.getItemsById( 'componentA' )[ 0 ].popout();
+	it( 'does not watch popouts for unload', function(){
+		var popoutWindow = openPopout().getWindow();
 
-		expect( layout.openPopouts.length ).toBe( 1 );
-		expect( boundEvents( browserPopout.getWindow() ) ).toContain( 'beforeunload' );
-		expect( boundEvents( browserPopout.getWindow() ) ).not.toContain( 'unload' );
+		expect( boundEvents( popoutWindow ) ).toContain( 'beforeunload' );
+		expect( boundEvents( popoutWindow ) ).toContain( 'pagehide' );
+		expect( boundEvents( popoutWindow ) ).not.toContain( 'unload' );
+		popoutWindow.close();
 	} );
 
-	it( 'notices that the popout was closed', async function(){
+	describe.each( [ 'beforeunload', 'pagehide' ] )( 'with only %s', function( eventName ){
+		var otherEvent = eventName === 'pagehide' ? 'beforeunload' : 'pagehide';
+
+		it( 'notices that a loaded popout was closed, and not before', async function(){
+			var closed = vi.fn(),
+				browserPopout = openPopout(),
+				popoutWindow = browserPopout.getWindow();
+			$( popoutWindow ).off( otherEvent );
+			browserPopout.on( 'closed', closed );
+			await testTools.waitsFor( function(){
+				return isLoading( popoutWindow ) === false;
+			}, 'the popout to load' );
+			// Longer than the 50ms by which 'closed' is delayed.
+			await new Promise( function( resolve ){
+				setTimeout( resolve, 100 );
+			} );
+			expect( closed ).not.toHaveBeenCalled();
+
+			popoutWindow.close();
+
+			await testTools.waitsFor( function(){
+				return closed.mock.calls.length === 1 && layout.openPopouts.indexOf( browserPopout ) === -1;
+			}, 'the popout to be reported closed' );
+		} );
+	} );
+
+	it( 'notices on pagehide that a popout was closed before it loaded', async function(){
 		var closed = vi.fn(),
+			loaded = vi.fn(),
+			browserPopout = openPopout(),
 			popoutWindow = browserPopout.getWindow();
+		$( popoutWindow ).off( 'beforeunload' ).on( 'load', loaded );
 		browserPopout.on( 'closed', closed );
 		await testTools.waitsFor( function(){
-			return popoutWindow.location.href !== 'about:blank' &&
-				popoutWindow.document.readyState === 'complete';
-		}, 'the popout to load' );
-		await testTools.waitsFor( function(){
-			return boundEvents( popoutWindow ).indexOf( 'pagehide' ) !== -1;
-		}, 'the popout to be watched for pagehide' );
-		// Longer than the 50ms by which 'closed' is delayed.
-		await new Promise( function( resolve ){
-			setTimeout( resolve, 100 );
-		} );
-		expect( closed ).not.toHaveBeenCalled();
+			return popoutWindow.location.href !== 'about:blank';
+		}, 'the popout to start loading' );
 
+		expect( isLoading( popoutWindow ) ).toBe( true );
 		popoutWindow.close();
 
 		await testTools.waitsFor( function(){
-			return closed.mock.calls.length > 0 && layout.openPopouts.length === 0;
+			return closed.mock.calls.length === 1 && layout.openPopouts.indexOf( browserPopout ) === -1;
 		}, 'the popout to be reported closed' );
+		expect( loaded ).not.toHaveBeenCalled();
 	} );
 
 	it.each( [ 'beforeunload', 'pagehide' ] )( 'closes popouts on %s if configured to', function( eventName ){
