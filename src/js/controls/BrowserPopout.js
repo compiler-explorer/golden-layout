@@ -158,7 +158,8 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 
 		$( this._popoutWindow )
 			.on( 'load', lm.utils.fnBind( this._positionWindow, this ) )
-			.on( 'unload beforeunload', lm.utils.fnBind( this._onClose, this ) );
+			.on( 'beforeunload', lm.utils.fnBind( this._onClose, this ) )
+			.on( 'pagehide', lm.utils.fnBind( this._onPageHide, this ) );
 
 		/**
 		 * Polling the childwindow to find out if GoldenLayout has been initialised
@@ -248,7 +249,7 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 	},
 
 	/**
-	 * Invoked 50ms after the window unload event
+	 * Emits 'closed' 50ms after the window's beforeunload event
 	 *
 	 * @private
 	 *
@@ -256,5 +257,22 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 	 */
 	_onClose: function() {
 		setTimeout( lm.utils.fnBind( this.emit, this, [ 'closed' ] ), 50 );
+	},
+
+	/**
+	 * Emits 'closed' if the window is closed 50ms after its pagehide event.
+	 * Safari on iOS has no beforeunload, so this covers it there. The check is
+	 * needed as the window's initial about:blank fires pagehide too, on opening.
+	 *
+	 * @private
+	 *
+	 * @returns {void}
+	 */
+	_onPageHide: function() {
+		setTimeout( lm.utils.fnBind( function() {
+			if( this._popoutWindow.closed ) {
+				this.emit( 'closed' );
+			}
+		}, this ), 50 );
 	}
 } );
