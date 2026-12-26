@@ -353,7 +353,7 @@ lm.utils.copy( lm.LayoutManager.prototype, {
 		}
 		this._onUnload();
 		$( window ).off( 'resize', this._resizeFunction );
-		$( window ).off( 'unload beforeunload', this._unloadFunction );
+		$( window ).off( 'beforeunload pagehide', this._unloadFunction );
 		this.root.callDownwards( '_$destroy', [], true );
 		this.root.contentItems = [];
 		this.tabDropPlaceholder.remove();
@@ -802,7 +802,8 @@ lm.utils.copy( lm.LayoutManager.prototype, {
 		if( this._isFullPage ) {
 			$( window ).resize( this._resizeFunction );
 		}
-		$( window ).on( 'unload beforeunload', this._unloadFunction );
+		// Safari on iOS has no beforeunload, so pagehide covers it there.
+		$( window ).on( 'beforeunload pagehide', this._unloadFunction );
 	},
 
 	/**

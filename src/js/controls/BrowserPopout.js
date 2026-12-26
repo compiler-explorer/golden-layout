@@ -157,8 +157,8 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 		}
 
 		$( this._popoutWindow )
-			.on( 'load', lm.utils.fnBind( this._positionWindow, this ) )
-			.on( 'unload beforeunload', lm.utils.fnBind( this._onClose, this ) );
+			.on( 'load', lm.utils.fnBind( this._onLoad, this ) )
+			.on( 'beforeunload', lm.utils.fnBind( this._onClose, this ) );
 
 		/**
 		 * Polling the childwindow to find out if GoldenLayout has been initialised
@@ -223,6 +223,20 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 	},
 
 	/**
+	 * Callback when the new window has loaded its page
+	 *
+	 * @private
+	 *
+	 * @returns {void}
+	 */
+	_onLoad: function() {
+		// Safari on iOS has no beforeunload, so pagehide covers it there. Not
+		// bound earlier, as the window's initial about:blank fires it too.
+		$( this._popoutWindow ).on( 'pagehide', lm.utils.fnBind( this._onClose, this ) );
+		this._positionWindow();
+	},
+
+	/**
 	 * Move the newly created window roughly to
 	 * where the component used to be.
 	 *
@@ -248,7 +262,7 @@ lm.utils.copy( lm.controls.BrowserPopout.prototype, {
 	},
 
 	/**
-	 * Invoked 50ms after the window unload event
+	 * Emits 'closed' 50ms after the window's beforeunload or pagehide event
 	 *
 	 * @private
 	 *
